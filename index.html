@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>速记</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+
+  <body>
+    <div id="app">
+      <main id="editor-wrap">
+        <div id="editor"></div>
+      </main>
+
+      <footer id="statusbar">
+        <span id="st-created" class="st-item"></span>
+        <span id="st-updated" class="st-item"></span>
+        <span id="st-msg" class="st-msg" role="status"></span>
+        <button id="color-btn" type="button" aria-label="设置当前记录的颜色"><span class="dot"></span></button>
+      </footer>
+
+      <aside id="drawer" aria-label="记录目录">
+        <button id="drawer-handle" type="button" title="展开 / 收起目录(Ctrl+L)" aria-expanded="false" aria-controls="drawer-panel">
+          <span id="handle-arrow">‹</span>
+        </button>
+        <div id="drawer-panel">
+          <header id="drawer-head">
+            <h2 id="drawer-title">笔记 · 0</h2>
+            <button id="new-btn" type="button">＋ 新建</button>
+          </header>
+          <ul id="note-list" tabindex="0" role="listbox" aria-label="记录列表"></ul>
+          <p id="drawer-empty">还没有记录</p>
+          <footer id="drawer-foot">
+            <button id="settings-btn" type="button">⚙ 设置</button>
+          </footer>
+        </div>
+      </aside>
+
+      <div id="overlay-root"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

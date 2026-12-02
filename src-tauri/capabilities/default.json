@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "主窗口的最小授权:只允许监听 Rust 发来的事件。自定义命令由 invoke_handler 注册,不需要额外授权;不授予文件系统、shell、网络等通用能力(设计文档 8.4)。",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

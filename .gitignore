@@ -1,0 +1,32 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# 端到端测试的产物(scripts/e2e)
+.e2e-data*/
+.install-test/
+e2e-out/
+
+# 本机专用的 cargo 镜像配置(见 docs/开发指南.md 第 5 节),不提交
+.cargo/config.toml
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

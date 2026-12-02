@@ -1,0 +1,601 @@
+/* 速记 —— 样式。颜色全部走 CSS 变量,深色在 prefers-color-scheme 下重定义。
+   --bg 必须与 src-tauri/src/window.rs 里的 background_for() 保持一致,否则唤出瞬间会闪白。 */
+
+:root {
+  color-scheme: light dark;
+  --bg: #fdfdfb; /* = rgb(253,253,251) */
+  --surface: #f5f4f0;
+  --surface-2: #ebeae4;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --border: #e3e1da;
+  --accent: #2f6fed;
+  --danger: #d1453b;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  --statusbar-h: 30px;
+  --font: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1d21; /* = rgb(28,29,33) */
+    --surface: #25262b;
+    --surface-2: #2e2f35;
+    --text: #e6e6e6;
+    --muted: #9a9ca3;
+    --border: #34353b;
+    --accent: #6b9bff;
+    --danger: #f0766c;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 var(--font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+#app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ───────────── 编辑区 ───────────── */
+
+/* 让编辑器本体(.ProseMirror)撑满整片可滚动区域,这样点击区域内**任何位置**都落在编辑器上。
+   不能用 min-height:100%:百分比高度要求父元素有"确定的高度",而父元素自己也只设了 min-height,
+   结果 .ProseMirror 只有一行高,只有点第一行才有反应(实测 24 px)。改用 flex 让它撑满;
+   内容比窗口高时,三层都按内容增长(flex-shrink:0),由最外层滚动。 */
+#editor-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 28px 12px;
+  cursor: text;
+  display: flex;
+  flex-direction: column;
+}
+
+#editor {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ProseMirror 基础样式:Tiptap 默认注入的 <style> 与严格 CSP 冲突,所以自己带 */
+.ProseMirror {
+  position: relative;
+  flex: 1 0 auto;
+  outline: none;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+
+.ProseMirror p {
+  margin: 0 0 0.35em;
+}
+
+.ProseMirror ::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5em 0;
+  border-radius: 6px;
+}
+
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 图片文件丢失时的占位(设计文档 10 章:不影响文字) */
+.ProseMirror img.img-missing {
+  width: 220px;
+  height: 90px;
+  object-fit: none;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* ───────────── 状态栏 ───────────── */
+
+#statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--statusbar-h);
+  padding: 0 10px 0 28px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.st-item {
+  white-space: nowrap;
+}
+
+.st-msg {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-msg.error {
+  color: var(--danger);
+}
+
+#color-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: auto;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+#color-btn:hover,
+#color-btn:focus-visible {
+  background: var(--surface-2);
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c, transparent);
+  border: 2px solid var(--c, var(--muted));
+}
+
+.dot.none {
+  background: transparent;
+  border-color: var(--muted);
+}
+
+/* ───────────── 抽屉 ───────────── */
+
+#drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--statusbar-h);
+  z-index: 20;
+  width: 300px;
+  max-width: 85%;
+  transform: translateX(100%);
+  transition: transform 0.16s ease-out;
+}
+
+#drawer.open {
+  transform: translateX(0);
+}
+
+/* 抽屉标志:关闭时露在窗口右边缘 */
+#drawer-handle {
+  position: absolute;
+  top: 50%;
+  left: -18px;
+  width: 18px;
+  height: 64px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid var(--border);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#drawer-handle:hover,
+#drawer-handle:focus-visible {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+#drawer-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* 关着时:不留阴影,也不让 Tab 键走进去 */
+#drawer:not(.open) #drawer-panel {
+  box-shadow: none;
+  visibility: hidden;
+  transition: visibility 0s 0.16s;
+}
+
+#drawer-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+#drawer-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#new-btn,
+#settings-btn,
+.dialog button,
+.menu-item {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+#new-btn:hover,
+#settings-btn:hover,
+.dialog button:hover,
+.menu-item:hover {
+  background: var(--surface-2);
+}
+
+#note-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  outline: none;
+}
+
+.note-item {
+  position: relative;
+  padding: 8px 14px 8px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 左侧 4px 实色条;没有颜色时保持透明 */
+.note-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--c, transparent);
+}
+
+.note-item.colored {
+  background: color-mix(in srgb, var(--c) var(--tint, 12%), transparent);
+}
+
+.note-item:hover {
+  --tint: 20%;
+  background: var(--surface-2);
+}
+
+.note-item.colored:hover {
+  background: color-mix(in srgb, var(--c) var(--tint), transparent);
+}
+
+.note-item.active {
+  --tint: 28%;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.note-item.colored.active {
+  background: color-mix(in srgb, var(--c) var(--tint), transparent);
+}
+
+/* 键盘高亮行:只在用键盘操作列表时显示,鼠标点开抽屉时不要出现一圈蓝框 */
+#note-list:focus-visible .note-item.kb {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.note-item .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.note-item .d {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#drawer-empty {
+  flex: 1;
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 有记录时隐藏空状态提示 */
+#note-list:not(:empty) + #drawer-empty {
+  display: none;
+}
+
+#drawer-foot {
+  flex: none;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ───────────── 弹层:菜单 / 色板 / 对话框 ───────────── */
+
+#overlay-root {
+  position: relative;
+  z-index: 50;
+}
+
+.popup {
+  position: fixed;
+  z-index: 55;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.menu {
+  min-width: 190px;
+}
+
+.menu-label {
+  padding: 2px 4px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.menu-item.danger {
+  color: var(--danger);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(9, 22px);
+  gap: 6px;
+}
+
+.swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--c);
+  cursor: pointer;
+}
+
+.swatch:hover,
+.swatch:focus-visible {
+  transform: scale(1.12);
+}
+
+.swatch.selected {
+  border-color: var(--text);
+}
+
+/* "无颜色":空心圆加一道斜线 */
+.swatch.none {
+  border: 2px solid var(--muted);
+  background: transparent;
+}
+
+.swatch.none::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  transform: rotate(-45deg);
+  background: var(--muted);
+}
+
+.swatch.none.selected {
+  border-color: var(--text);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.dialog {
+  width: min(420px, 92vw);
+  padding: 18px 20px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.dialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.confirm-detail {
+  margin: 0 0 4px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dialog button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.dialog button:focus-visible,
+.menu-item:focus-visible,
+#new-btn:focus-visible,
+#settings-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ───────────── 设置面板 ───────────── */
+
+.setting-row {
+  margin-bottom: 12px;
+}
+
+.setting-label {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hotkey-input {
+  width: 100%;
+  padding: 7px 10px;
+  text-align: left;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.hotkey-input.recording {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.setting-hint {
+  margin-top: 4px;
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.setting-hint.error {
+  color: var(--danger);
+}
+
+.setting-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.setting-check input {
+  margin-top: 5px;
+}
+
+/* ───────────── 提示条 ───────────── */
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--statusbar-h) + 12px);
+  z-index: 70;
+  max-width: min(560px, 92vw);
+  padding: 8px 14px;
+  transform: translate(-50%, 8px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  white-space: pre-line;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+
+#toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+#toast[data-kind="error"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #drawer,
+  #toast {
+    transition: none;
+  }
+}

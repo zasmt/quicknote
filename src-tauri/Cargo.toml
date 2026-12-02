@@ -1,0 +1,39 @@
+[package]
+name = "quicknote"
+version = "0.1.0"
+description = "速记 — 个人自用的快速记事本"
+authors = []
+edition = "2024"
+
+[lib]
+# 只做桌面版,不需要脚手架默认带的 staticlib / cdylib(那是给移动端用的,
+# 会多出两次带 LTO 的链接,拖慢构建)。
+name = "quicknote_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = "2.4"
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-autostart = "2.7"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+
+# 为了在窗口隐藏时把 WebView2 的内存目标调低(window.rs::set_webview_low_memory)。
+# 这两个包 Tauri 本来就在依赖树里(版本一致),这里只是提升为直接依赖以便命名类型,不会多下载或多编译任何包。
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+# 体积优化,见设计文档 11.2
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
