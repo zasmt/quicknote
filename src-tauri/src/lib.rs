@@ -1,4 +1,4 @@
-//! 速记(QuickNote)—— Tauri 2 + SQLite + Tiptap。设计见 docs/系统设计文档.md。
+//! 速记(QuickNote)—— Tauri 2 + SQLite + Tiptap。设计见 docs/项目文档.md(第三部分)。
 
 mod commands;
 mod db;

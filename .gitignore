@@ -17,7 +17,7 @@ dist-ssr
 .install-test/
 e2e-out/
 
-# 本机专用的 cargo 镜像配置(见 docs/开发指南.md 第 5 节),不提交
+# 本机专用的 cargo 镜像配置(见 docs/项目文档.md 第二部分第 5 节),不提交
 .cargo/config.toml
 
 # Editor directories and files
